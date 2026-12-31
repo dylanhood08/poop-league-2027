@@ -1,0 +1,43 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "leagues": {
+      "$k": {
+        ".read": "$k.length >= 16",
+        "meta": {
+          ".write": "$k.length >= 16 && !data.exists()",
+          ".validate": "newData.hasChildren(['v', 'c'])",
+          "v": { ".validate": "newData.isNumber()" },
+          "c": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+        "players": {
+          "$p": {
+            ".write": "$k.length >= 16 && $p.length <= 24",
+            ".validate": "newData.hasChildren(['name', 'emoji', 'c'])",
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+            "emoji": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16" },
+            "c": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "logs": {
+          "$p": {
+            "$e": {
+              ".write": "$k.length >= 16 && $p.length <= 24 && $e.length <= 24",
+              ".validate": "newData.hasChildren(['t', 'd', 'm', 's', 'l'])",
+              "t": { ".validate": "newData.isNumber()" },
+              "d": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$/)" },
+              "m": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1440" },
+              "s": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" },
+              "l": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 7" },
+              "n": { ".validate": "newData.isString() && newData.val().length <= 240" },
+              "$other": { ".validate": false }
+            }
+          }
+        }
+      }
+    }
+  }
+}
