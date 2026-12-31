@@ -61,3 +61,20 @@ On an iPhone, open the link in Safari, tap the Share button and choose **Add to 
 ## Running it on your own machine
 
 Serve this folder with any static web server and open it on `localhost`. When the page itself is served from `localhost` or `127.0.0.1`, it also accepts a database address on `localhost` or `127.0.0.1` over plain `http`, which is handy with a local stand-in for the database. Everywhere else it only accepts `https` addresses ending in `firebaseio.com` or `firebasedatabase.app`.
+
+## Tests
+
+`tests/` is not part of the app; it holds the checks the app was built against. They need Node 18 or newer and Playwright with Chromium.
+
+- `node tests/rules-test.js` puts `database.rules.json` through a table of 68 reads and writes that must be allowed or refused.
+- `node tests/test.js` drives the app end to end in a phone-sized browser: starting and joining a league, logging, editing and deleting, live updates between two phones, a lost connection, refusals from the database, and the edges of the year. A full run takes a minute or two. Screenshots land in `tests/out/`.
+
+By default both talk to a small stand-in for the database (`tests/mockdb.js`) that decides every request from the text of the rules file. To have Google's own code decide instead, run the Firebase Realtime Database emulator (the jar the Firebase CLI uses for its database emulator) and pass its address:
+
+```
+java -jar firebase-database-emulator-v4.11.2.jar --host 127.0.0.1 --port 9000
+EMU=http://127.0.0.1:9000 node tests/rules-test.js
+EMU=http://127.0.0.1:9000 node tests/test.js
+```
+
+Neither way touches a real database. What they cannot show is a real iPhone, or Google's hosted service itself.
