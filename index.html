@@ -878,6 +878,7 @@ function render() {
   const act = document.activeElement, fid = act && main.contains(act) && act.id ? act.id : null;
   S.cw = contentW();
   main.replaceChildren(frag(view()));
+  fitHero();
   if (fid) { const el = $(fid); if (el) el.focus({ preventScroll: true }); }
 }
 function go(tab) {
@@ -1014,6 +1015,14 @@ function homeTip() {
   return h('section', { class: 'tile', id: 'home-tip' }, tHead('Keep it on your Home Screen'),
     h('p', { class: 'sub', text: 'In Safari, tap the Share button, then “Add to Home Screen”. It then opens like an app, already in this league. You’ll pick your name once more there.' }),
     h('button', { class: 'btn', type: 'button', id: 'btn-tip-ok', on: { click: () => { S.tipOff = true; lsSet(LS_TIP, '1'); render(); } } }, 'Got it'));
+}
+
+/* The big count is drawn as large as fits beside the button. Three and four digits need a smaller size on a narrow phone,
+   and how wide a digit is depends on which font has loaded, so it is measured instead of guessed. */
+function fitHero() {
+  const el = $('hero-num'); if (!el) return;
+  el.style.fontSize = '';
+  for (let px = 68; px >= 32 && el.scrollWidth > el.clientWidth + 0.5; px -= 4) el.style.fontSize = px + 'px';
 }
 function seasonStrip() {
   if (S.phase === 'pre') return h('div', { class: 'season' }, h('span', { class: 'ph', text: 'Pre-season' }), h('span', { class: 'st' }, 'Kickoff in ', h('b', { id: 'cd', text: countdown() }), '. Warm-up logs don’t count.'));
@@ -1495,6 +1504,7 @@ function boot() {
     if (TABS.includes(t)) { ev.preventDefault(); go(t); }
   });
   let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+  try { document.fonts.addEventListener('loadingdone', fitHero); } catch (e) { /* the count is simply fitted when it is next drawn */ }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { saveSnapNow(); return; }
     tick();
