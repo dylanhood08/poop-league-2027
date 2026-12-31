@@ -300,7 +300,7 @@ button.c:hover { filter: brightness(1.1); }
 
 /* toast */
 .toast { position: fixed; left: 0; right: 0; margin: 0 auto; width: -webkit-fit-content; width: fit-content; bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); z-index: 40; display: flex; align-items: center; gap: 12px; max-width: min(92%, 420px); padding: 10px 14px; border-radius: 8px; background: var(--ink); color: var(--tile); font-size: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
-.toast button { background: none; border: 0; padding: 6px 2px; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.toast button { background: none; border: 0; padding: 12px 8px; margin: -8px -6px; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 
 /* sheets */
 dialog.sheet { width: 100%; max-width: min(560px, 100%); max-height: 94%; margin: auto auto 0; padding: 0; border: 0; border-radius: 14px 14px 0 0; background: var(--tile); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
@@ -961,9 +961,16 @@ async function joinLeague() {
 async function startLeague() {
   if (SU.busy) return;
   const raw = $('su-db').value, db = dbOrigin(raw);
-  if (!db) return showErr('su-start-err', raw.trim() ? 'That doesn’t look like a database address. It starts with https:// and ends with firebaseio.com or firebasedatabase.app.' : 'Paste the database address first.');
+  if (!db) return showErr('su-start-err', !raw.trim() ? 'Paste the database address first.'
+    : /console\.firebase\.google\.com/i.test(raw) ? 'That’s the address of the console page itself. Copy the one shown at the top of the Data tab. It ends with firebaseio.com or firebasedatabase.app.'
+    : 'That doesn’t look like a database address. It starts with https:// and ends with firebaseio.com or firebasedatabase.app.');
   const cfg = { db, key: rid(20) };
   showErr('su-start-err', ''); setBusy('su-start', 'Starting…');
+  // A database left in test mode lets anyone read all of it and locks itself after 30 days, so a league never starts in
+  // one. Only a clear "yes, anyone may read the top" stops here; any other answer is left to the write below to judge.
+  let top = null;
+  try { top = await fetchT(db + '/.json?shallow=true', {}, 8000); } catch (e) { top = null; }
+  if (top && top.ok) { setBusy('su-start', ''); return showErr('su-start-err', 'That database is open to anyone who finds it (test mode), and it locks itself after 30 days. Open its Rules tab, replace everything with the rules from the steps above, press Publish, then try again.'); }
   let res = null;
   try { res = await fetchT(at(cfg, 'meta'), { method: 'PUT', body: JSON.stringify({ v: 1, c: Date.now() }) }); } catch (e) { res = null; }
   setBusy('su-start', '');

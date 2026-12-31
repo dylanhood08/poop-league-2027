@@ -32,7 +32,7 @@ One person does this once. It takes about five minutes.
 ### 1. Create the database
 
 1. Go to [console.firebase.google.com](https://console.firebase.google.com), sign in with a Google account and create a project. Analytics can stay off.
-2. In the menu pick **Build → Realtime Database → Create Database**. Keep the suggested location and choose **Start in locked mode**.
+2. In the menu pick **Build → Realtime Database → Create Database**. Keep the suggested location and choose **Start in locked mode**. (The app refuses to start a league in a database left in test mode, because test mode is open to everyone and switches itself off after 30 days.)
 3. Open the **Rules** tab, replace everything in it with the contents of [`database.rules.json`](database.rules.json) and press **Publish**. The app shows the same rules with a copy button on its first screen.
 4. Open the **Data** tab and copy the address at the top. It starts with `https://` and ends with `firebaseio.com` or `firebasedatabase.app`.
 
@@ -52,9 +52,10 @@ On an iPhone, open the link in Safari, tap the Share button and choose **Add to 
 
 - **The invite link is the key to the league.** Anyone who has it can read every log and note in that league and can add, change or delete anyone's logs. It runs on the honor system, so send the link only to the people playing.
 - **Whoever owns the database can see, change and delete everything in it** from the Firebase console.
-- The rules do not let anyone list the leagues in a database: a league can only be read by someone who already knows its key. Someone who knows the database address but not a key cannot read anything, but could create new, empty leagues in it.
+- The rules do not let anyone list the leagues in a database: a league can only be read by someone who already knows its key. Someone who knows the database address but not a key cannot read anything in it, but could add leagues of their own to it.
 - There are no accounts. Each phone just remembers which player you are. If it forgets (a new phone, cleared browser data, or the Home Screen copy the first time), open the league and pick your name again instead of adding yourself twice.
 - Firebase's free plan has limits on storage, downloads and simultaneous connections. A group of friends logging for a year stays far below them, but they are Google's limits and Google can change them.
+- It needs a reasonably current browser. On an iPhone that means iOS 15.4 or newer.
 - It is a game, not medical advice.
 
 ## Running it on your own machine
