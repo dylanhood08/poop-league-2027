@@ -38,7 +38,9 @@ One person does this once. It takes about five minutes.
 
 ### 2. Put the app online
 
-In this repository on GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`, folder `/ (root)` → Save**. A minute or two later the app is at `https://<your-user>.github.io/<this-repository>/`.
+In this repository on GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The workflow in `.github/workflows/pages.yml` then publishes the repository on every push to `main`; it can also be started by hand from the **Actions** tab. About a minute after it runs, the app is at `https://<your-user>.github.io/<this-repository>/`.
+
+GitHub's other option, **Source: Deploy from a branch** (`main`, folder `/ (root)`), serves the same files without a workflow; to use it, delete `.github/workflows/pages.yml` first, or its runs will fail.
 
 ### 3. Start the league
 
